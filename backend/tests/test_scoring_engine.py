@@ -95,7 +95,7 @@ def _seed(db) -> None:
 def test_adjust_weights_first_pick_raises_winrate_and_counterable(db_session):
     engine = ScoringEngine(db_session)
     base = engine.weights
-    adjusted = engine._adjust_weights(DraftPhase.FIRST_PICK)
+    adjusted = engine._adjust_weights(base, DraftPhase.FIRST_PICK)
     assert adjusted.w1_winrate_mapa == pytest.approx(
         base.w1_winrate_mapa * PHASE_WEIGHT_MULTIPLIERS[DraftPhase.FIRST_PICK]["w1_winrate_mapa"]
     )
@@ -109,14 +109,14 @@ def test_adjust_weights_first_pick_raises_winrate_and_counterable(db_session):
 def test_adjust_weights_mid_picks_unchanged(db_session):
     engine = ScoringEngine(db_session)
     base = engine.weights
-    adjusted = engine._adjust_weights(DraftPhase.MID_PICKS)
+    adjusted = engine._adjust_weights(base, DraftPhase.MID_PICKS)
     assert adjusted == base
 
 
 def test_adjust_weights_last_pick_emphasizes_counter(db_session):
     engine = ScoringEngine(db_session)
     base = engine.weights
-    adjusted = engine._adjust_weights(DraftPhase.LAST_PICK)
+    adjusted = engine._adjust_weights(base, DraftPhase.LAST_PICK)
     assert adjusted.w2_counter_score > base.w2_counter_score
     assert adjusted.w6_counterable < base.w6_counterable
 
